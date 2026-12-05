@@ -102,7 +102,7 @@ fun appVersionName(context: Context): String = try {
  * holding the tappable rows.
  */
 @Composable
-fun AboutScreen() {
+fun AboutScreen(onOpenLogs: () -> Unit) {
     val colors = LocalTuxwireColors.current
     // The Android context is how the app asks Android to open other apps.
     val context = LocalContext.current
@@ -139,9 +139,15 @@ fun AboutScreen() {
                 }
             }
 
-            // Which version is installed, handy when reporting a problem.
+            // Which version is installed, and the error log, both handy when
+            // reporting a problem.
             TuiPanel(title = "version", modifier = Modifier.fillMaxWidth()) {
-                MonoText("tuxwire ${appVersionName(context)}", colors.textMuted)
+                Column {
+                    MonoText("tuxwire ${appVersionName(context)}", colors.textMuted)
+                    AboutRow("logs", "errors recorded on this phone; copy or share them to report a problem") {
+                        onOpenLogs()
+                    }
+                }
             }
         }
     }

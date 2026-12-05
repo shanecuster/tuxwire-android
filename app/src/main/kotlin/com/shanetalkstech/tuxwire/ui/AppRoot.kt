@@ -373,13 +373,15 @@ fun AppRoot(sharedText: String? = null, onSharedTextHandled: () -> Unit = {}) {
                                 // The Stats tab.
                                 Screen.Stats -> StatsScreen(db = db)
                                 // The About tab.
-                                Screen.About -> AboutScreen()
+                                Screen.About -> AboutScreen(onOpenLogs = { push(Screen.Logs) })
                             // Import and export of feed lists.
                                 Screen.Opml -> OpmlScreen(
                                     db = db,
                                     onHome = goHome,
                                     onBack = pop,
                                 )
+                                // The error log (from the About tab).
+                                Screen.Logs -> LogsScreen(onHome = goHome, onBack = pop)
                                 // Optional CouchDB sync settings (off by default).
                                 Screen.Sync -> SyncScreen(
                                     db = db,

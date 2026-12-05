@@ -45,6 +45,9 @@ sealed class Screen(val depth: Int) {
     /** The optional sync settings. */
     data object Sync : Screen(1)
 
+    /** The error log, opened from the About tab. */
+    data object Logs : Screen(1)
+
     /** The Read Later list: links saved to read later, and the paste box. */
     data object ReadLater : Screen(1)
 
@@ -100,6 +103,7 @@ sealed class Screen(val depth: Int) {
         Saved -> "S"
         Sync -> "Y"
         ReadLater -> "L"
+        Logs -> "Q"
         is Link -> listOf("K", address, titleHint, if (fromShare) "1" else "0")
             .joinToString(SEPARATOR)
         is Feeds -> listOf("F", topic).joinToString(SEPARATOR)
@@ -117,7 +121,7 @@ sealed class Screen(val depth: Int) {
      */
     val capsWidth: Boolean
         get() = when (this) {
-            Stats, About, Opml, Sync, is Link, is Article, is AddFeed, is EditFeed -> true
+            Stats, About, Opml, Sync, Logs, is Link, is Article, is AddFeed, is EditFeed -> true
             Home, Saved, ReadLater, is Feeds, is Articles -> false
         }
 
@@ -142,6 +146,7 @@ sealed class Screen(val depth: Int) {
                 "S" -> Saved
                 "Y" -> Sync
                 "L" -> ReadLater
+                "Q" -> Logs
                 "K" -> Link(
                     parts.getOrElse(1) { "" },
                     parts.getOrElse(2) { "" },
