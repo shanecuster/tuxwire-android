@@ -13,6 +13,9 @@ composeBom = "2026.02.01"
 # async functions) and JNA (how Kotlin loads and calls the Rust library).
 coroutines = "1.10.2"
 jna = "5.17.0"
+# Added for the error log's unit tests only (run on a computer, never shipped
+# in the app): JUnit 4, the test framework Android Studio's own template uses.
+junit = "4.13.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -25,6 +28,7 @@ androidx-compose-foundation = { group = "androidx.compose.foundation", name = "f
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
