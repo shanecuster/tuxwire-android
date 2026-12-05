@@ -45,14 +45,30 @@ fun RefreshSummary.describe(): String = when {
 }
 
 /**
- * Writes each feed failure from a refresh to the error log, one entry per
- * message. Call it once per refresh (not from [describe], which can run again
- * on every redraw and would log the same failure repeatedly). Nothing is
- * logged when every feed worked.
+ * Writes a refresh's failures to the error log as ONE entry, so a refresh in
+ * which many feeds fail cannot flood the log and push older entries (a real
+ * crash, say) out of the size-capped file, and so the log stays easy to scan.
+ *
+ * - When the whole refresh failed because the phone is offline, the entry is
+ *   one line ("offline: 12 feeds unreachable") plus the first feed's reason
+ *   as a sample, not one block per feed.
+ * - Otherwise the entry says how many feeds failed, then lists each reason on
+ *   its own line.
+ *
+ * Call it once per refresh (not from [describe], which can run again on every
+ * redraw and would log the same failure repeatedly). Nothing is logged when
+ * every feed worked.
  */
 fun RefreshSummary.logFailures(source: String) {
     if (failed == 0u) return
-    for (m in messages) ErrorLog.recordMessage(source, m)
+    val text = if (offline) {
+        "offline: $failed of $attempted feeds unreachable" +
+            (messages.firstOrNull()?.let { "\nexample: $it" } ?: "")
+    } else {
+        "$failed of $attempted feeds failed" +
+            messages.joinToString(separator = "") { "\n- $it" }
+    }
+    ErrorLog.recordMessage(source, text)
 }
 
 /**
