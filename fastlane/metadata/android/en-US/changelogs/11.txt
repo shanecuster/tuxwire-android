@@ -1,0 +1,1 @@
+New: an error log under About, then logs. If something goes wrong, the details are saved on your phone (only), and you can copy or share them to report a problem. Your feeds, saved articles and notes are untouched.
