@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -134,6 +135,7 @@ fun ArticlesScreen(
         scope.launch {
             try {
                 val summary = if (allFeeds) db.refreshAll() else db.refreshFeed(feedUrl)
+                summary.logFailures("refresh")
                 message = summary.describe()
                 // Remember which articles are new, so they are drawn in the
                 // "new" blue once the list reloads.
@@ -145,6 +147,7 @@ fun ArticlesScreen(
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("articles", t)
                 message = "error: ${t.explain()}"
             } finally {
                 busy = false
@@ -228,6 +231,7 @@ fun ArticlesScreen(
                                     } catch (e: CancellationException) {
                                         throw e
                                     } catch (t: Throwable) {
+                                        ErrorLog.record("articles", t)
                                         // It did not save: undo the early "saved" look.
                                         savedNow = savedNow - article.id
                                         message = "error: ${t.explain()}"

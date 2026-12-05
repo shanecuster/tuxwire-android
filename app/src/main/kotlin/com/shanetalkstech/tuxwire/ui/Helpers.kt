@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -41,6 +42,17 @@ fun RefreshSummary.describe(): String = when {
     // Some feeds failed: count them and show the first reason.
     else -> "$newArticles new, $failed of $attempted feeds failed" +
         (messages.firstOrNull()?.let { "\n$it" } ?: "")
+}
+
+/**
+ * Writes each feed failure from a refresh to the error log, one entry per
+ * message. Call it once per refresh (not from [describe], which can run again
+ * on every redraw and would log the same failure repeatedly). Nothing is
+ * logged when every feed worked.
+ */
+fun RefreshSummary.logFailures(source: String) {
+    if (failed == 0u) return
+    for (m in messages) ErrorLog.recordMessage(source, m)
 }
 
 /**

@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -181,6 +182,7 @@ fun FeedsScreen(
                 // Rust function. It waits for the network without freezing the
                 // screen.
                 val summary = db.refreshAll()
+                summary.logFailures("refresh")
                 message = summary.describe()
                 // Mark the feeds that got something new, so they stand out in
                 // the list below.
@@ -196,6 +198,7 @@ fun FeedsScreen(
                 // coroutine can stop properly.
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("feeds", t)
                 message = "error: ${t.explain()}"
             } finally {
                 busy = false
@@ -315,6 +318,7 @@ fun FeedsScreen(
                                             version++
                                             ""
                                         } catch (t: Throwable) {
+                                            ErrorLog.record("feeds", t)
                                             "error: ${t.explain()}"
                                         }
                                     }

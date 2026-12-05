@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -81,6 +82,7 @@ fun LinkScreen(
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("link", t)
                 // A title is only a courtesy: carry on with the address.
             }
         }
@@ -100,6 +102,7 @@ fun LinkScreen(
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("link", t)
                 message = "error: ${t.explain()}"
             } finally {
                 busy = false

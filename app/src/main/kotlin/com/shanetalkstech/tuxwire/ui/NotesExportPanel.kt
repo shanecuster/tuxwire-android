@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -86,6 +87,7 @@ fun NotesExportPanel(db: Database) {
                     // Never swallow cancellation; it must propagate.
                     throw e
                 } catch (t: Throwable) {
+                    ErrorLog.record("notes export", t)
                     message = "error: ${t.explain()}"
                     isError = true
                 } finally {
@@ -145,6 +147,7 @@ fun NotesExportPanel(db: Database) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (t: Throwable) {
+                            ErrorLog.record("notes export", t)
                             message = "error: ${t.explain()}"
                             isError = true
                         } finally {
