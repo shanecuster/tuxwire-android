@@ -163,6 +163,12 @@ its name) also makes `armeabi-v7a`. Override with
    the stack trace in `adb logcat` names the class that needs a rule in
    `app/proguard-rules.pro`; `app/build/outputs/mapping/release/mapping.txt`
    translates renamed names back.
+5. **Attach the signed APK to the GitHub release** for F-Droid to compare with.
+   Build it from the tag, not from `master`: `git switch --detach v<versionName>`,
+   `./gradlew clean assembleRelease` (with the signing passwords set), then
+   `gh release create v<versionName> <apk> --notes-file
+   fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`. The file must
+   be named `tuxwire-<versionName>.apk`, as the F-Droid recipe expects.
 
 ### Google Play: the signed bundle
 
