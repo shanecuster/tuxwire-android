@@ -58,6 +58,17 @@ fun Banner(color: Color) {
         // The rows are joined into one multi-line text so they stack with no
         // gap between them. 13sp makes the 37 columns about 290dp wide, which
         // fits a 360dp-wide phone with room for the side margins.
-        MonoText(text = TUXWIRE_BANNER.joinToString("\n"), color = color, size = 13.sp)
+        //
+        // The logo is drawn bold. JetBrains Mono Bold is bundled with the app
+        // (see MonoFont), so this is a real bold weight, not a faked one. It
+        // is still monospace, so every character keeps the same width and the
+        // rows stay lined up. Bold only thickens the strokes, which makes the
+        // logo colour stand out more against the background.
+        MonoText(
+            text = TUXWIRE_BANNER.joinToString("\n"),
+            color = color,
+            size = 13.sp,
+            bold = true,
+        )
     }
 }
