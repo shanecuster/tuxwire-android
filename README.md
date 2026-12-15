@@ -147,6 +147,13 @@ its name) also makes `armeabi-v7a`. Override with
    `zipalign -c -P 16 -v 4 <apk>` (from the SDK's `build-tools`) must say
    "Verification successful", and Android Studio's **Build → Analyze APK** shows
    `16 KB` in the Alignment column of every 64-bit `.so`.
+4. **Test the minified build on a real phone.** R8 is on, and a missing keep
+   rule only shows up as a crash when the app first calls into Rust. Install
+   the release build and use everything that touches the Rust library: refresh,
+   save and notes, OPML and file import, Read Later and sync. If it crashes,
+   the stack trace in `adb logcat` names the class that needs a rule in
+   `app/proguard-rules.pro`; `app/build/outputs/mapping/release/mapping.txt`
+   translates renamed names back.
 
 ### Google Play: the signed bundle
 
@@ -179,8 +186,13 @@ re-signs what users download with its own app signing key.
    policy. The app collects no data itself (see that file) and asks only for
    `INTERNET`.
 
-Code shrinking (R8) is off on purpose; the reason is next to `isMinifyEnabled`
-in `app/build.gradle.kts`.
+Code shrinking (R8) is on for release builds (`isMinifyEnabled` and
+`isShrinkResources` in `app/build.gradle.kts`). JNA and the generated UniFFI
+Kotlin find classes by name, so `app/proguard-rules.pro` tells R8 to keep them;
+the reasons are written next to each rule. Keep that file small, because every
+broad rule lowers the "DEX code optimization" score in Google Play Console.
+After changing it, or after any dependency update, run `android analyze
+app-release.aab` to see the same percentages Play reports.
 
 ### F-Droid
 
