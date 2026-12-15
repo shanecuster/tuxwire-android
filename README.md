@@ -129,6 +129,7 @@ one and the APK may differ, so change the table and the source together.
 | Rust | 1.97.0 | `rust/rust-toolchain.toml` |
 | cargo-ndk | 4.1.2 (checked by the build) | `CARGO_NDK_VERSION` in `scripts/build-rust.sh` |
 | Crates | exact versions | `rust/Cargo.lock` (`--locked`) |
+| Build folder names | written as `/tuxwire`, `/cargo`, `/rustup` | `RUSTFLAGS` in `scripts/build-rust.sh` |
 | Signing (`apksigner`) | Build-Tools 34, not used by the build itself | see Releasing |
 
 Then open this folder in Android Studio (**Open**, not New Project) and press
@@ -210,6 +211,15 @@ app-release.aab` to see the same percentages Play reports.
   installed, as F-Droid's build server requires. Do not commit
   `gradle/gradle-daemon-jvm.properties` (it is git-ignored); it holds JDK
   download links.
+- **Reproducible build:** the recipe's `Binaries` line points at the APK
+  attached to the GitHub release (`tuxwire-<version>.apk`). F-Droid builds the
+  app itself from the tag, and if everything except the signature matches that
+  APK, it publishes yours. The Rust library is the part most likely to differ,
+  because it records file paths; `scripts/build-rust.sh` rewrites this
+  computer's folder names to fixed ones so every computer writes the same text.
+  To check a build, unzip two APKs and compare, for example
+  `strings -a lib/arm64-v8a/libtuxwire_ffi.so | grep -c "/home/"`, which should
+  print 0.
 - **Signing keys:** F-Droid signs with its own key unless the build is verified
   reproducible and your signature is used. Android refuses to update an app with
   one signed by a different key, so a phone cannot move between the F-Droid and
