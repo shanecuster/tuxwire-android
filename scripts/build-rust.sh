@@ -152,6 +152,37 @@ if [ "${TUXWIRE_SKIP_NDK:-0}" != "1" ]; then
     # rest of the script.
     (
         cd "$ROOT/rust"
+
+        # Keep this computer's folder names out of the finished library.
+        #
+        # The Rust compiler writes the full path of every source file into the
+        # library (panic messages and error text name the file they came from),
+        # for example /home/you/.cargo/registry/src/.../tokio-1.53.2/src/....
+        # Two computers with different home folders would therefore produce two
+        # different libraries from the same source, and F-Droid could not prove
+        # that its own build matches the APK published on GitHub.
+        #
+        # `--remap-path-prefix=FROM=TO` tells rustc to write TO wherever a path
+        # starts with FROM. We map the three folders that differ from computer
+        # to computer onto fixed names:
+        #   the project folder   -> /tuxwire  (our own code in rust/)
+        #   cargo's folder       -> /cargo    (downloaded crates and git checkouts)
+        #   rustup's folder      -> /rustup   (the Rust toolchain)
+        # Nothing at run time reads these names; they only appear in text.
+        CARGO_HOME_DIR="${CARGO_HOME:-$HOME/.cargo}"
+        RUSTUP_HOME_DIR="${RUSTUP_HOME:-$HOME/.rustup}"
+
+        # RUSTFLAGS is split at spaces, so a folder name containing a space
+        # would be cut in two and break the build. Stop with a clear message
+        # instead. (`case ... in *" "*)` matches any text that holds a space.)
+        case "$ROOT$CARGO_HOME_DIR$RUSTUP_HOME_DIR" in
+            *" "*) fail "A folder name used by the build contains a space ($ROOT, $CARGO_HOME_DIR or $RUSTUP_HOME_DIR). Build from a folder without spaces." ;;
+        esac
+
+        # Keep any RUSTFLAGS the caller already set, then add ours. This is
+        # inside the ( ) subshell, so it changes nothing outside this step.
+        export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$ROOT=/tuxwire --remap-path-prefix=$CARGO_HOME_DIR=/cargo --remap-path-prefix=$RUSTUP_HOME_DIR=/rustup"
+
         cargo ndk "${NDK_ARGS[@]}" \
             --platform "$MIN_API" \
             -o "$ROOT/app/src/main/jniLibs" \
