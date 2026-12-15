@@ -2,6 +2,7 @@ package com.shanetalkstech.tuxwire
 
 import android.app.Application
 import com.shanetalkstech.tuxwire.log.ErrorLog
+import com.shanetalkstech.tuxwire.log.ExitRecords
 
 /**
  * The app "process" itself. Android creates exactly one of these before any
@@ -16,6 +17,11 @@ class TuxwireApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ErrorLog.init(this)
+
+        // Look back at how the previous runs ended and log native crashes and
+        // freezes, which the handler below cannot catch. A separate thread
+        // keeps this file reading off the startup path.
+        Thread { ExitRecords.recordNewExits(applicationContext) }.start()
 
         // Android calls this "default uncaught-exception handler" when any
         // thread dies from an exception nothing caught: a crash. We remember

@@ -80,7 +80,7 @@ deleted from the server, and an article cannot be marked unread again.
 - **Privacy:** the only permission is `INTERNET`. Everything is stored on the
   device. Syncing to your own server is optional and off by default. The full
   policy is in [PRIVACY.md](PRIVACY.md).
-- **Error log:** crashes and caught errors are written to a size-capped file
+- **Error log:** crashes, freezes and caught errors are written to a size-capped file
   in the app's private storage (`errors.log`, 128 KB; the oldest entries are
   dropped). **About, then logs** shows it, with copy, share and clear. Nothing
   is sent anywhere unless the person shares it. In a release build the stack
