@@ -1,10 +1,12 @@
 # Privacy policy: tuxwire for Android
 
-Last updated: 2026-10-19
+Last updated: 2026-12-04
 
 tuxwire is an RSS reader. It does not collect your data, and nothing you do in
 it is sent to the developer. There are no accounts, no ads, no analytics, no
-tracking and no crash reporting built into the app.
+tracking and no crash reporting built into the app. (The app does keep a
+local error log on your phone; it is described below and is never sent
+anywhere by the app.)
 
 ## What stays on your device
 
@@ -12,6 +14,17 @@ Your feeds, the articles downloaded from them, the articles you save, your
 notes, your Read Later links and your settings are stored in the app's private storage on your phone.
 They are not copied to Google's cloud backups, and uninstalling the app removes
 them. The app asks for one permission only: `INTERNET`.
+
+## The local error log
+
+When something goes wrong, such as a crash or a feed that cannot be loaded,
+the app writes a short note to a file in its private storage: the time, the app
+version, where it happened, and the technical error text (which can include the
+address of a feed that failed). The file is kept small: past a fixed size the
+oldest entries are deleted. It is never sent anywhere by the app. You can read
+it under **About, then logs**, and it leaves your phone only if you choose
+**copy** or **share** there, for example to send it with a bug report. **clear**
+deletes it (after asking), and uninstalling the app removes it.
 
 ## What the app sends over the network
 
