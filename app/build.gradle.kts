@@ -113,6 +113,25 @@ android {
         version = release(37)
     }
 
+    // Leave Android Gradle Plugin's "dependency metadata" out of the APK.
+    //
+    // AGP normally adds an encrypted list of the app's libraries to a block next
+    // to the signature, which only Google can read. F-Droid refuses an APK with
+    // an extra block like that ("Found extra signing block 'Dependency
+    // metadata'"), because it cannot check what the block holds.
+    //
+    //   includeInApk    the APK people install and F-Droid publishes: off.
+    //   includeInBundle the .aab uploaded to Google Play: left on, because Play
+    //                   reads the list there (it is how Play can warn about
+    //                   known-bad library versions).
+    //
+    // This changes only that block. The code, resources and libraries inside the
+    // APK are exactly the same.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
+    }
+
     defaultConfig {
         // The app's permanent identity on the device and in app stores.
         applicationId = "com.shanetalkstech.tuxwire"
