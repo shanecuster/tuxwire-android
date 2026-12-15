@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,6 +68,7 @@ fun OpmlScreen(
                 // Never swallow cancellation; it must propagate.
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("opml", t)
                 message = "error: ${t.explain()}"
                 isError = true
             } finally {
@@ -100,11 +102,12 @@ fun OpmlScreen(
                     message = "$imported. downloading articles..."
                     isError = false
                     try {
-                        "$imported. ${db.refreshAll().describe()}"
+                        "$imported. ${db.refreshAll().also { it.logFailures("opml refresh") }.describe()}"
                     } catch (e: CancellationException) {
                         // Never swallow cancellation; it must propagate.
                         throw e
                     } catch (t: Throwable) {
+                        ErrorLog.record("opml", t)
                         // The import itself worked, so say so rather than
                         // turning the whole result into an error.
                         "$imported. Articles could not be downloaded yet " +

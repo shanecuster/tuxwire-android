@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -114,6 +115,7 @@ fun ArticleScreen(
                 // Never swallow cancellation; it must propagate.
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("article", t)
                 message = "error: ${t.explain()}"
             } finally {
                 busy = false

@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -123,6 +124,7 @@ fun AddFeedScreen(
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("add feed", t)
                 status = "error: ${t.explain()}"
             } finally {
                 busy = false
@@ -159,6 +161,7 @@ fun AddFeedScreen(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (t: Throwable) {
+                    ErrorLog.record("add feed", t)
                     pickedBytes = null
                     status = "error: ${t.explain()}"
                 } finally {
@@ -203,6 +206,7 @@ fun AddFeedScreen(
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (t: Throwable) {
+                                    ErrorLog.record("add feed", t)
                                     status = "error: ${t.explain()}"
                                     busy = false
                                 }
@@ -230,6 +234,7 @@ fun AddFeedScreen(
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (t: Throwable) {
+                                ErrorLog.record("add feed", t)
                                 status = "error: ${t.explain()}"
                                 busy = false
                                 return@launch
@@ -249,6 +254,7 @@ fun AddFeedScreen(
                             val problem: String? = try {
                                 val summary = db.refreshFeed(address)
                                 if (summary.failed > 0u) {
+                                    summary.logFailures("add feed")
                                     summary.messages.firstOrNull() ?: "the download failed"
                                 } else {
                                     null
@@ -256,6 +262,7 @@ fun AddFeedScreen(
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (t: Throwable) {
+                                ErrorLog.record("add feed", t)
                                 t.explain()
                             }
                             busy = false

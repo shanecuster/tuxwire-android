@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -119,6 +120,7 @@ fun EditFeedScreen(
                                 // so the coroutine can stop properly.
                                 throw e
                             } catch (t: Throwable) {
+                                ErrorLog.record("edit feed", t)
                                 status = "error: ${t.explain()}"
                             } finally {
                                 busy = false

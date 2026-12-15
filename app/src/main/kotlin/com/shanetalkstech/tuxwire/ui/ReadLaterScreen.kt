@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,6 +115,7 @@ fun ReadLaterScreen(
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (t: Throwable) {
+                                            ErrorLog.record("read later", t)
                                             "error: ${t.explain()}"
                                         }
                                     }
@@ -235,6 +237,7 @@ fun ReadLaterScreen(
                                             } catch (e: CancellationException) {
                                                 throw e
                                             } catch (t: Throwable) {
+                                                ErrorLog.record("read later", t)
                                                 "error: ${t.explain()}"
                                             }
                                         }

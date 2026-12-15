@@ -1,5 +1,6 @@
 package com.shanetalkstech.tuxwire.ui
 
+import com.shanetalkstech.tuxwire.log.ErrorLog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -123,6 +124,7 @@ fun SyncScreen(
                 // Never swallow cancellation; it must propagate.
                 throw e
             } catch (t: Throwable) {
+                ErrorLog.record("sync", t)
                 // Core's messages are fixed plain sentences that never contain
                 // the address or the password.
                 message = "error: ${t.explain()}"
