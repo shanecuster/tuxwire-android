@@ -1,8 +1,10 @@
 package com.shanetalkstech.tuxwire
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
@@ -41,7 +43,18 @@ class MainActivity : ComponentActivity() {
         // Draw behind the status bar and the navigation bar so the theme's
         // background colour fills the whole screen, like a terminal would.
         // (AppRoot adds padding so text never sits under the bars.)
-        enableEdgeToEdge()
+        //
+        // Every tuxwire theme has a dark background, whatever the phone's own
+        // light/dark setting says. By default Android picks the bar icon colour
+        // from that setting, so with the phone in light mode the clock and
+        // battery icons came out black on a dark theme and were hard to read.
+        // `SystemBarStyle.dark` says "the content behind the bars is dark", which
+        // makes the icons light in both modes; the transparent colour lets the
+        // theme's own background show through.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
 
         // If the app was started by the Share menu, pick up what was shared.
         // `savedInstanceState == null` means this is a fresh start, not the
