@@ -176,7 +176,12 @@ fun ReadLaterScreen(
                     }
                     item {
                         MonoText(
-                            text = "${entries.size} to read, ${entries.count { !it.read }} unread",
+                            // A link tapped just now is in `readNow` before the
+                            // database list reloads, so it must not count as
+                            // unread here either, or the number lags behind the
+                            // list until the screen is left and re-entered.
+                            text = "${entries.size} to read, " +
+                                "${entries.count { !(it.read || it.url in readNow) }} unread",
                             color = colors.textMuted,
                             size = 12.sp,
                         )
