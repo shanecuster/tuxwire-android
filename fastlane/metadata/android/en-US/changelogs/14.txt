@@ -1,0 +1,1 @@
+Open in browser now opens the real article for Blogger and similar feeds, and articles whose links are relative (like /post5.html) now open too. The status bar icons stay readable when your phone is in light mode, and the Read Later unread count updates as soon as you open a link.
