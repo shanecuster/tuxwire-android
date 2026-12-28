@@ -141,8 +141,8 @@ android {
         targetSdk = 37
         // Must go up with every release (stores refuse a lower or equal number).
         // The matching F-Droid changelog is fastlane/.../changelogs/<versionCode>.txt.
-        versionCode = 14
-        versionName = "0.4.5"
+        versionCode = 15
+        versionName = "0.4.6"
 
         ndk {
             // Keep only the CPU types we built (see `packagedAbis` above).
