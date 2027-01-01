@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -232,12 +234,15 @@ fun FeedsScreen(
         ready = loaded != null,
     )
 
-    // The home screen's header: the logo and the two lines of controls.
+    // The home screen's header: the logo and the two lines of controls. The lines are FlowRows:
+    // at a large "font size" the words no longer fit side by side, and a FlowRow then moves a
+    // whole item to the next line instead of breaking "sync" into one letter per line.
+    @OptIn(ExperimentalLayoutApi::class)
     val homeHeader: @Composable () -> Unit = {
         Banner(color = bannerColor)
         // One small line of rarely used controls: the theme switcher
         // on the left, import / export on the right.
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
@@ -270,7 +275,7 @@ fun FeedsScreen(
         }
         // The ways in to Read Later and to saved articles and notes,
         // kept on their own line so they are easy to find.
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {

@@ -4,8 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,16 +56,23 @@ fun PinnedLayout(
  * `SpaceEvenly` puts equal gaps before, between and after the children, so
  * two buttons sit at roughly a third and two thirds of the width.
  *
+ * It is a [FlowRow]: when the buttons do not fit side by side (a large "font
+ * size" setting), whole buttons move to a second line instead of each one
+ * breaking its own label across lines. At normal size it looks the same as a
+ * plain row.
+ *
  * @param content the buttons, laid out left to right.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BottomBar(content: @Composable RowScope.() -> Unit) {
-    Row(
+fun BottomBar(content: @Composable () -> Unit) {
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        content()
+    }
 }
 
 /**
