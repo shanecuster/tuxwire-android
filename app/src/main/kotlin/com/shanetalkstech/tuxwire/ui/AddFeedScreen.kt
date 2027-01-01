@@ -68,6 +68,10 @@ fun AddFeedScreen(
     // half-filled form is not lost.
     var url by rememberSaveable { mutableStateOf(startAddress) }
     var name by rememberSaveable { mutableStateOf("") }
+    // The name the app suggested itself (from the feed's own title) the last time an address
+    // was checked, or "" if none yet. It tells a suggested name, which a new check may replace,
+    // from one the person typed or edited, which it must leave alone.
+    var suggestedName by rememberSaveable { mutableStateOf("") }
     var topic by rememberSaveable { mutableStateOf(startTopic) }
     var status by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -87,6 +91,14 @@ fun AddFeedScreen(
     // reuses one instead of typing it again (and mistyping it).
     val existing by produceState<List<TopicInfo>>(emptyList(), db) {
         value = runCatching { onIo { db.listTopics() } }.getOrDefault(emptyList())
+    }
+
+    // Puts the feed's own title in the name box, unless the person wrote that name themselves.
+    // The box counts as "theirs" when it has text that is not the last suggestion; so checking a
+    // second address replaces the first feed's suggested name instead of keeping it.
+    val suggestName: (String) -> Unit = { title ->
+        if (name.isBlank() || name == suggestedName) name = title
+        suggestedName = title
     }
 
     // Saving needs all three boxes filled in, and only works once.
@@ -112,7 +124,7 @@ fun AddFeedScreen(
                 // is saved is exactly what the person can see.
                 url = preview.url
                 // Only suggest a name if the person has not typed one.
-                if (name.isBlank()) name = preview.title
+                suggestName(preview.title)
                 // Say how it was found when it was not typed directly,
                 // so a changed address is never a surprise.
                 val how = when (preview.foundBy) {
@@ -155,7 +167,7 @@ fun AddFeedScreen(
                     pickedLabel = label
                     // The box shows the key the feed will be stored under.
                     url = preview.url
-                    if (name.isBlank()) name = preview.title
+                    suggestName(preview.title)
                     status = "found in $label: ${preview.title} (${preview.entryCount} articles)\n" +
                         "imported once; to update it later, import a newer copy"
                 } catch (e: CancellationException) {
@@ -335,6 +347,19 @@ fun AddFeedScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     TuiField(label = "name", value = name, onValueChange = { name = it })
                     TuiField(label = "topic", value = topic, onValueChange = { topic = it })
+                }
+                // Says why "save" is gray: it needs a name and a topic, and the topic is
+                // never filled in for the person.
+                val missing = listOfNotNull(
+                    "a name".takeIf { name.isBlank() },
+                    "a topic".takeIf { topic.isBlank() },
+                )
+                if (!saved && missing.isNotEmpty()) {
+                    MonoText(
+                        "to save, add ${missing.joinToString(" and ")}",
+                        colors.textMuted,
+                        Modifier.padding(top = 10.dp),
+                    )
                 }
                 // Existing topics, tap to use one.
                 if (existing.isNotEmpty()) {
