@@ -26,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
@@ -230,70 +232,82 @@ fun FeedsScreen(
         ready = loaded != null,
     )
 
+    // The home screen's header: the logo and the two lines of controls.
+    val homeHeader: @Composable () -> Unit = {
+        Banner(color = bannerColor)
+        // One small line of rarely used controls: the theme switcher
+        // on the left, import / export on the right.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            MonoText(
+                text = "theme: $themeName",
+                color = colors.textMuted,
+                size = 12.sp,
+                modifier = Modifier
+                    .clickable(onClick = onCycleTheme)
+                    .padding(vertical = 6.dp),
+            )
+            MonoText(
+                text = "import / export",
+                color = colors.textMuted,
+                size = 12.sp,
+                modifier = Modifier
+                    .clickable(onClick = onOpenOpml)
+                    .padding(vertical = 6.dp),
+            )
+            // Optional sync, tucked in with the other rarely used
+            // settings. Off until the person turns it on there.
+            MonoText(
+                text = "sync",
+                color = colors.textMuted,
+                size = 12.sp,
+                modifier = Modifier
+                    .clickable(onClick = onOpenSync)
+                    .padding(vertical = 6.dp),
+            )
+        }
+        // The ways in to Read Later and to saved articles and notes,
+        // kept on their own line so they are easy to find.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            MonoText(
+                text = if (readLaterCount > 0) "read later ($readLaterCount)" else "read later",
+                color = colors.accentUnread,
+                size = 12.sp,
+                bold = true,
+                modifier = Modifier
+                    .clickable(onClick = onOpenReadLater)
+                    .padding(vertical = 6.dp),
+            )
+            MonoText(
+                text = "saved articles & notes",
+                color = colors.accentSaved,
+                size = 12.sp,
+                bold = true,
+                modifier = Modifier
+                    .clickable(onClick = onOpenSaved)
+                    .padding(vertical = 6.dp),
+            )
+        }
+    }
+
+    // With a big "font size" setting, or a short screen (a phone on its side), the header
+    // would fill the screen and leave no room for the feeds, because it is pinned. So in those
+    // cases it goes inside the scrolling list instead and simply scrolls away.
+    val scrollHeader = topic == null &&
+        (LocalDensity.current.fontScale > 1.15f || LocalConfiguration.current.screenHeightDp < 480)
+
     PinnedLayout(
         // Top bar. Home: the logo and a one-line theme switcher. A topic
         // page: the home button and where you are.
         top = {
             if (topic == null) {
-                Banner(color = bannerColor)
-                // One small line of rarely used controls: the theme switcher
-                // on the left, import / export on the right.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    MonoText(
-                        text = "theme: $themeName",
-                        color = colors.textMuted,
-                        size = 12.sp,
-                        modifier = Modifier
-                            .clickable(onClick = onCycleTheme)
-                            .padding(vertical = 6.dp),
-                    )
-                    MonoText(
-                        text = "import / export",
-                        color = colors.textMuted,
-                        size = 12.sp,
-                        modifier = Modifier
-                            .clickable(onClick = onOpenOpml)
-                            .padding(vertical = 6.dp),
-                    )
-                    // Optional sync, tucked in with the other rarely used
-                    // settings. Off until the person turns it on there.
-                    MonoText(
-                        text = "sync",
-                        color = colors.textMuted,
-                        size = 12.sp,
-                        modifier = Modifier
-                            .clickable(onClick = onOpenSync)
-                            .padding(vertical = 6.dp),
-                    )
-                }
-                // The ways in to Read Later and to saved articles and notes,
-                // kept on their own line so they are easy to find.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    MonoText(
-                        text = if (readLaterCount > 0) "read later ($readLaterCount)" else "read later",
-                        color = colors.accentUnread,
-                        size = 12.sp,
-                        bold = true,
-                        modifier = Modifier
-                            .clickable(onClick = onOpenReadLater)
-                            .padding(vertical = 6.dp),
-                    )
-                    MonoText(
-                        text = "saved articles & notes",
-                        color = colors.accentSaved,
-                        size = 12.sp,
-                        bold = true,
-                        modifier = Modifier
-                            .clickable(onClick = onOpenSaved)
-                            .padding(vertical = 6.dp),
-                    )
-                }
+                // Pinned, unless the screen is too cramped for that (see `scrollHeader`).
+                if (!scrollHeader) homeHeader()
             } else {
                 TopBar(path = "tuxwire / $topic", onHome = onHome)
             }
@@ -360,6 +374,10 @@ fun FeedsScreen(
                     modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    // Big text or a short screen: the header scrolls away with the list.
+                    // (In its own Column so the header's lines stay close together, not spaced
+                    // like the list's panels.)
+                    if (scrollHeader) Column { homeHeader() }
                     when {
                         loaded == null -> MonoText("loading...", colors.textMuted)
                         loaded.isFailure -> MonoText(

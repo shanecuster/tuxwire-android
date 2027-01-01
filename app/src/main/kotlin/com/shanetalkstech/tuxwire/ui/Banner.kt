@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * The word "tuxwire" drawn in the classic "figlet standard" lettering, five
@@ -56,7 +56,7 @@ fun Banner(color: Color) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // The rows are joined into one multi-line text so they stack with no
-        // gap between them. 13sp makes the 37 columns about 290dp wide, which
+        // gap between them. 13dp makes the 37 columns about 290dp wide, which
         // fits a 360dp-wide phone with room for the side margins.
         //
         // The logo is drawn bold. JetBrains Mono Bold is bundled with the app
@@ -64,10 +64,18 @@ fun Banner(color: Color) {
         // is still monospace, so every character keeps the same width and the
         // rows stay lined up. Bold only thickens the strokes, which makes the
         // logo colour stand out more against the background.
+        //
+        // The size is fixed in dp, not sp. Text in sp grows with the phone's
+        // "font size" setting, and this is a picture made of 37 columns of
+        // characters: at 130% it wraps and falls apart, and at 200% it fills
+        // the whole screen. `13.dp.toSp()` is the size that always comes out
+        // as 13dp on screen, whatever the font setting, so the logo keeps its
+        // shape. (The words everywhere else still follow the setting.)
+        val logoSize = with(LocalDensity.current) { 13.dp.toSp() }
         MonoText(
             text = TUXWIRE_BANNER.joinToString("\n"),
             color = color,
-            size = 13.sp,
+            size = logoSize,
             bold = true,
         )
     }
