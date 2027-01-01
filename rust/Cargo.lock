@@ -1922,7 +1922,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 [[package]]
 name = "tuxwire-core"
 version = "0.1.0"
-source = "git+https://github.com/shanecuster/tuxwire?rev=812c16b16ade678a89de7e72b67ed89c33d3e7ac#812c16b16ade678a89de7e72b67ed89c33d3e7ac"
+source = "git+https://github.com/shanecuster/tuxwire?rev=07aef0178c2a29eeb8a6a52f609ed21dea8ebb89#07aef0178c2a29eeb8a6a52f609ed21dea8ebb89"
 dependencies = [
  "anyhow",
  "chrono",

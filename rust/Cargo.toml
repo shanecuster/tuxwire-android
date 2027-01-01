@@ -36,7 +36,7 @@ resolver = "3"
 # new articles) and `Storage::articles_in_scope` plus per-feed unread counts
 # (what the terminal's "All feeds" row uses). The two-pane layout for
 # foldables needs both.
-tuxwire-core = { git = "https://github.com/shanecuster/tuxwire", rev = "812c16b16ade678a89de7e72b67ed89c33d3e7ac" }
+tuxwire-core = { git = "https://github.com/shanecuster/tuxwire", rev = "07aef0178c2a29eeb8a6a52f609ed21dea8ebb89" }
 
 # `anyhow` is the catch-all error type tuxwire-core returns from its functions.
 # This crate needs to name that type to convert it into the error Kotlin sees.
