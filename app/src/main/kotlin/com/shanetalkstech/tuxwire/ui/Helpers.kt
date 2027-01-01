@@ -74,11 +74,23 @@ fun RefreshSummary.logFailures(source: String) {
 /**
  * Formats a publish time (seconds since 1970, as Rust sends it) for the
  * article list, in the phone's own time zone, e.g. "Oct 9, 14:30".
+ *
+ * Dates in another year than [now] carry the year ("Dec 28, 2019, 12:00"), so
+ * an old article is not mistaken for one from this week.
+ *
+ * @param zone the time zone to show the time in (the phone's, unless a test says otherwise).
+ * @param now the current moment, used only to tell "this year" from another one.
  */
-fun formatPublished(epochSeconds: Long): String =
-    Instant.ofEpochSecond(epochSeconds)
-        .atZone(ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofPattern("MMM d, HH:mm"))
+fun formatPublished(
+    epochSeconds: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+    now: Instant = Instant.now(),
+): String {
+    val time = Instant.ofEpochSecond(epochSeconds).atZone(zone)
+    // Compare years in the same zone, so the New Year boundary follows the phone's clock.
+    val pattern = if (time.year == now.atZone(zone).year) "MMM d, HH:mm" else "MMM d, yyyy, HH:mm"
+    return time.format(DateTimeFormatter.ofPattern(pattern))
+}
 
 /**
  * Opens [url] in the phone's web browser. Returns `true` if a browser was
